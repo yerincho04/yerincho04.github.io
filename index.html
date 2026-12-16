@@ -23,7 +23,6 @@
       <ul class="contact-links" aria-label="Contact and profile links">
         <li><a href="mailto:yerincho04@gmail.com">Email</a></li>
         <li><a href="https://github.com/yerincho04">GitHub</a></li>
-        <li><a href="assets/Resume_Yerin_Cho.docx" download>Download résumé</a></li>
       </ul>
       <nav aria-label="Sections">
         <a href="#about">About</a>
@@ -46,27 +45,61 @@
       <section id="research" class="section" aria-labelledby="research-title">
         <h2 id="research-title">Research</h2>
         <article class="work-entry" id="world-knowledge">
-          <div class="entry-heading"><h3>Tracing World Knowledge into Embodied Action in VLA Models</h3><span class="year">2026 – Present</span></div>
-          <p class="metadata">Capstone research · Team lead · OpenVLA / Act2Answer diagnostics</p>
-          <p class="resource-links"><a href="https://github.com/yerincho04/YeahPick">GitHub</a><a href="https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/MATCHED_EXPERIMENT.md">Experiment design</a><a href="https://github.com/yerincho04/YeahPick/blob/Yerin/VQA_dataset_v2/README.md">VQA dataset</a><a href="https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/report/REPORT_ko.md">Experiment report</a></p>
-          <p>Leading a four-person team investigating where pretrained world knowledge breaks down on the path to physical action. Built diagnostics on top of Act2Answer and OpenVLA to distinguish instruction understanding, visual grounding, action intent, and motor execution.</p>
+          <div class="entry-heading"><h3>Semantic2Action: Tracing World Knowledge into Embodied Action in VLA Models</h3><span class="year">2026 – Present</span></div>
+          <p class="metadata">Capstone research · Team lead · Team 예픽 · Advisor: Prof. Seon Joo Kim · Mentor: Jinhyung Park</p>
+          <p class="resource-links"><a href="https://github.com/yerincho04/YeahPick">GitHub</a><a href="https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/MATCHED_EXPERIMENT.md">Experiment design</a><a href="https://github.com/yerincho04/YeahPick/blob/Yerin/VQA_dataset_v2/README.md">VQA dataset</a></p>
+          <p>Vision-language-action (VLA) models inherit a pretrained vision-language model, but can they use its world knowledge to decide <em>what</em> to do, not just <em>how</em> to move? Building on the Act2Answer benchmark, we compared explicit instructions (“place the cube on the left tile”) with semantic ones (“place the cube on the animal associated with Australia”), then traced where the semantic path breaks down: in behaviour, attention, and internal representations.</p>
+          <p>Based on these diagnostics, we proposed <strong>Semantic Bridge</strong>: re-teach OpenVLA semantic knowledge through VQA and visual grounding, then make the model predict an explicit Left/Right Bridge Token that conditions action generation. It raised placement success from 42.5% to 63.0% over the OpenVLA SFT baseline.</p>
+          <p>Led a four-person team; my own work focused on analysing experiment results and follow-up validation. Built an evaluation dataset, audited it for answer leakage, and specified scoring criteria before running the experiments.</p>
+          <p class="tools">OpenVLA · SimplerEnv / ManiSkill · LoRA · Linear probing · Attention analysis · PyTorch</p>
           <figure class="project-figure">
-            <a class="figure-preview" href="assets/work/world-knowledge-results.png" data-figure aria-label="Enlarge figure: What changes when the instruction changes?">
-              <img src="assets/work/world-knowledge-results.png" width="2980" height="847" loading="lazy" decoding="async" alt="Placement success across eight datasets. Each group shows knowledge questions, explicit object names, and explicit spatial instructions, from left to right.">
+            <a class="figure-preview" href="assets/work/semantic-bridge-results.png" data-figure aria-label="Enlarge figure: Semantic Bridge success rates by category">
+              <img src="assets/work/semantic-bridge-results.png" width="2046" height="791" loading="lazy" decoding="async" alt="Success rates for OpenVLA SFT, Semantic KD and Semantic Bridge across ten categories and overall. Overall: 42.5%, 51% and 63%.">
             </a>
-            <figcaption><strong>What changes when the instruction changes?</strong> Across these eight datasets, explicit left/right instructions achieve 87–100% placement success; knowledge questions and object names stay around chance. The experiment helps separate successful movement from understanding which target to choose. <a href="https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/report/figures/behaviour_success.png">Original figure on GitHub</a> · <a href="assets/work/world-knowledge-results.png" data-figure>Enlarge figure</a></figcaption>
+            <figcaption><strong>Learning the knowledge helps; connecting it to action helps more.</strong> Semantic KD alone lifts overall success from 42.5% to 51.0%; adding the Bridge Token reaches 63.0% (+20.5 percentage points). Semantic Bridge improves 8 of 10 categories, with Living World rising from 45% to 90%, but drops on Public Info and State. 20 episodes per category, 200 per model. Final report, Figure 6. <a href="assets/work/semantic-bridge-results.png" data-figure>Enlarge figure</a></figcaption>
           </figure>
+          <div class="table-wrap" role="region" aria-label="Semantic Bridge overall results" tabindex="0">
+            <table>
+              <caption>Final experiment · Act2Answer simulation · 200 episodes per model</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">Overall success</th><th scope="col">vs. baseline</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">OpenVLA SFT</th><td>42.5%</td><td>—</td></tr>
+                <tr><th scope="row">Semantic KD</th><td>51.0%</td><td>+8.5 pp</td></tr>
+                <tr><th scope="row"><strong>Semantic Bridge</strong></th><td><strong>63.0%</strong></td><td><strong>+20.5 pp</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result">The model followed its own predicted direction 97% of the time, yet the Bridge Token picked the correct side only about 64% of the time — close to the 63% success rate. The remaining bottleneck is choosing the right target, not carrying the choice into action.</p>
           <details>
-            <summary>Diagnostic pipeline and dataset construction</summary>
-            <p>Matched experiments hold the question, images, layout, random seed, robot initialization, and correct physical target fixed while changing only the instruction: a knowledge question, an explicit object name, or an explicit target location.</p>
-            <p>The figure above comes from the later photo-experiment report, which combines 360 local episodes with team results. Its probe analyses did not establish that recoverable world knowledge was being lost specifically at grounding; the work remains diagnostic.</p>
+            <summary>Diagnostics: behaviour, attention, and knowledge probing</summary>
+            <p>Every question ran in its original and left–right-swapped layout with the same simulator initialisation and seed. Between conditions, the scene, answer images, correct physical target and initial robot state were held fixed; only the instruction changed. Scale: 10 categories, 250 questions, 2 conditions and 2 layouts — 1,000 episodes per model across eight VLAs (OpenVLA base / SFT / RL, SpatialVLA, π0, Magma-8B, Xiaomi-Robotics-R0, InternVLA-M1).</p>
             <ul>
-              <li><strong>Earlier matched pilot:</strong> the documented pilot contains 240 unique rollouts and 80 complete matched triplets across original and swapped layouts, with no initialization mismatches.</li>
-              <li><strong>Layerwise analysis:</strong> capture pre-action hidden states at four backbone depths and train linear probes for target-side decoding. Group original and swapped versions of each question into the same split to prevent leakage.</li>
-              <li><strong>Failure analysis:</strong> combine held-out probe predictions, end-effector motion, and final object placement to examine the relationship between decoded target information, movement toward a target, and successful placement.</li>
-              <li><strong>Visual controls:</strong> the photo VQA v2 dataset documents 100 pairs each for state, material attributes, and emotion. Pairs compare the same object category while varying the tested property, with manually reviewed contact sheets and recorded image sources.</li>
-              <li><strong>Training direction:</strong> compare supervised fine-tuning, distillation using the model’s own VLM as teacher, and self-distillation fine-tuning. The pilot’s target-side probes are diagnostic measurements, not evidence of general semantic understanding.</li>
+              <li><strong>Behaviour:</strong> models that succeed with explicit locations collapse on semantic instructions. Category-averaged success fell from 90.3% to 42.8% for OpenVLA SFT, 89.9% to 43.2% for OpenVLA RL, and 91.1% to 44.9% for InternVLA. Most model–category pairs stayed at or below 50%.</li>
+              <li><strong>Attention:</strong> OpenVLA SFT puts roughly 60–80% of image attention on the gripper and cube. At the 50% layer, the correct tile briefly drew about 55% of attention under explicit instructions and settled near 32%; under semantic instructions it stayed around 20%.</li>
+              <li><strong>Knowledge probing:</strong> linear probes on each layer’s hidden states recovered the A/B answer at about 90–92% for the underlying VLM (Prismatic-7B) in text-only input, but only about 48–54% — near chance — for OpenVLA and OpenVLA SFT. The gap appears even without images, so robot-camera perception alone does not explain it. No-question and shuffled-label controls guard against spurious signals.</li>
             </ul>
+            <figure class="project-figure">
+              <a class="figure-preview" href="assets/work/semantic-bridge-probing.png" data-figure aria-label="Enlarge figure: Layer-wise knowledge probing">
+                <img src="assets/work/semantic-bridge-probing.png" width="2047" height="739" loading="lazy" decoding="async" alt="Layer-wise linear probe accuracy for Llama-2-7B, Prismatic-7B, Llama-3-8B-Instruct, OpenVLA and OpenVLA SFT. Left: text only. Right: image plus text from the robot camera. OpenVLA variants stay near 50%.">
+              </a>
+              <figcaption><strong>The knowledge is recoverable in the VLM, not in the VLA.</strong> Probe accuracy rises through the middle layers for the language and vision-language models but stays near chance for OpenVLA in both input conditions. The grey band is the control ceiling, not a confidence interval. Final report, Figure 4. <a href="assets/work/semantic-bridge-probing.png" data-figure>Enlarge figure</a></figcaption>
+            </figure>
+          </details>
+          <details>
+            <summary>Method: Semantic Bridge and the VQA dataset</summary>
+            <figure class="project-figure">
+              <a class="figure-preview" href="assets/work/semantic-bridge-architecture.png" data-figure aria-label="Enlarge figure: Semantic Bridge architecture">
+                <img src="assets/work/semantic-bridge-architecture.png" width="1087" height="440" loading="lazy" decoding="async" alt="Semantic Bridge architecture built on OpenVLA: DINOv2 and SigLIP features pass through an MLP projector into Llama 2 7B with the tokenised instruction. The model predicts a Left/Right token, which conditions the action tokens decoded into a 7D robot action.">
+              </a>
+              <figcaption>The predicted Left/Right token links semantic target selection to action generation, and lets target-selection errors be separated from execution errors. Final report, Figure 5. <a href="assets/work/semantic-bridge-architecture.png" data-figure>Enlarge figure</a></figcaption>
+            </figure>
+            <ul>
+              <li><strong>VQA dataset:</strong> 10 categories (State, Attribute, Emotion, Counting, Symmetry, Celebrity, Living World, Traffic, Time Clock, Public Info), 100 image pairs per category and 10 questions per pair — 10,000 question–answer pairs.</li>
+              <li><strong>Question types:</strong> object recognition, attribute recognition, semantic reasoning, visual grounding (which tile holds the answer) and counterfactual grounding (which tile if the target changed).</li>
+              <li><strong>Stage 1 — Semantic KD:</strong> LoRA on the language layers and projector, trained on VQA and visual grounding so the model relearns semantic knowledge and ties it to a tile position.</li>
+              <li><strong>Stage 2 — Semantic-to-action:</strong> a side cross-entropy loss predicts the correct Bridge Token on the first frame; an action cross-entropy loss then predicts action tokens conditioned on it. At inference the model uses its own predicted token.</li>
+            </ul>
+            <p>Limitations: the task is a simple two-tile placement; results come from one seed without confidence intervals; Public Info and State declined; and attention and probing results alone do not prove that knowledge loss directly causes action failures.</p>
           </details>
         </article>
         <article class="work-entry" id="asyncmixvla">
@@ -139,6 +172,8 @@
               <li><strong>Replay:</strong> distribute a 1,000-sample memory budget across previously seen tasks, rebalance it at task boundaries, and mix replay and current-task examples equally.</li>
               <li><strong>Ablations:</strong> compare pretraining only, replay only, pretraining plus replay, and additional self-distillation. Evaluate saved checkpoints with success-rate matrices and forgetting metrics.</li>
               <li><strong>Reproducibility:</strong> the repositories include suite configurations, sequential-training scripts, rollout evaluation, and batch execution support for Slurm and Singularity.</li>
+              <li><strong>Infrastructure:</strong> ran containerised training and evaluation on a Slurm GPU cluster with Apptainer and NVIDIA CUDA. Source code and datasets were bind-mounted, so code changes did not require rebuilding the image.</li>
+              <li><strong>Experiment tracking:</strong> used Weights &amp; Biases across 34 configurations, linking offline evaluations to their original training runs and checkpoint steps for traceable comparisons.</li>
             </ul>
           </details>
           <details>
@@ -160,7 +195,7 @@
           <p class="metadata">Gold Award · SW-Centered University GenAI Contest</p>
           <p class="resource-links"><a href="https://github.com/yerincho04/GIFPT">GitHub</a><a href="https://github.com/yerincho04/GIFPT/tree/dev/GIFPT_AI/studio/ai">Generation pipeline</a></p>
           <p>A learning platform that converts uploaded PDFs into explanations and Manim animations. My work focused on a staged generation pipeline: page-level vision analysis, structured JSON, pseudocode, animation instructions, and executable scene code.</p>
-          <p class="tools">OpenAI API · Manim · PyMuPDF · Django · Celery · Spring Boot · Docker · S3</p>
+          <p class="tools">OpenAI API · Manim · PyMuPDF · Django · Celery · Redis · Spring Boot · Docker Compose · S3</p>
           <figure class="project-figure">
             <video controls playsinline preload="none" poster="assets/work/gifpt-poster.png" aria-label="GIFPT convolution animation demo">
               <source src="assets/work/gifpt-convolution.mp4" type="video/mp4">
@@ -170,7 +205,7 @@
           </figure>
           <details>
             <summary>Generation workflow and reliability</summary>
-            <p>The application processes rendering jobs asynchronously. A Spring Boot API manages uploads and analysis jobs, Django dispatches AI tasks to Celery workers, and completed videos are stored in S3 and returned through job callbacks.</p>
+            <p>The pipeline was prototyped within the contest’s OpenAI-only constraint. The application processes rendering jobs asynchronously in the team’s Docker Compose stack: a Spring Boot API manages uploads and analysis jobs, Django dispatches AI tasks to Celery workers through a Redis-backed queue, and completed videos are stored in S3 and returned through job callbacks.</p>
             <ul>
               <li>Render PDF pages to images with PyMuPDF, then use vision-based analysis to extract a summary and concrete video instructions.</li>
               <li>Separate domain selection, pseudocode, animation representation, and code generation into distinct stages rather than requesting an entire animation in one step.</li>
@@ -184,16 +219,17 @@
           <p class="metadata">AI Developer · February – June</p>
           <p class="resource-links"><a href="https://github.com/yerincho04/DB_Chatbot">GitHub · AI agent</a><a href="https://github.com/yerincho04/SWAI">GitHub · Web app</a><a href="https://github.com/yerincho04/DB_Chatbot/blob/main/testing/README.md">Evaluation setup</a></p>
           <p>A franchise exploration service grounded in Korea Fair Trade Commission disclosure data. Built collection and normalization pipelines across five data tables covering 2021–2024, then connected the resulting records to LLM tools for brand overviews, comparisons, filtered searches, and year-by-year trends.</p>
-          <p class="tools">Python · FastAPI · LangChain · OpenAI API · JSON data pipelines · JavaScript</p>
+          <p class="tools">Python · FastAPI · LangChain · OpenAI API · JSON data pipelines · JavaScript · Render · Netlify</p>
           <details>
             <summary>Data grounding and agent evaluation</summary>
             <p>The web application lets users filter brands by industry and startup budget, inspect operating statistics and startup costs, save brands, compare two candidates, and ask questions about a selected brand.</p>
             <ul>
               <li><strong>Data layer:</strong> normalize selected FTC API records into brand master, annual statistics, store-type, and cost tables. Resolve brand queries using normalized names, data-derived search signals, confidence thresholds, and an optional semantic fallback before querying records.</li>
               <li><strong>Tool interface:</strong> expose bounded functions for overviews, comparisons, conditional search, trend analysis, and fallback lookup.</li>
-              <li><strong>Agent modes:</strong> compare a model-only baseline, one-shot tool use, and an iterative tool-calling loop with a configurable round limit.</li>
+              <li><strong>Agent modes:</strong> compare a model-only baseline, one-shot tool use, and an iterative tool-calling loop with a configurable round limit, balancing response accuracy against latency.</li>
               <li><strong>Evaluation:</strong> use deterministic tests for data access and name resolution, shared prompt sets for mode comparisons, and expected-answer evaluations that record missing points and unsupported claims.</li>
               <li><strong>Product integration:</strong> the FastAPI chat endpoint connects the data-grounded agent to a browser interface for brand exploration and comparison.</li>
+              <li><strong>Deployment:</strong> migrated the chatbot API to FastAPI and deployed it on Render alongside a separately hosted Netlify frontend. Added a health endpoint and streamlined API start-up to support troubleshooting.</li>
             </ul>
           </details>
         </article>
@@ -228,7 +264,7 @@
           </figure>
           <details>
             <summary>Gating method and evaluation results</summary>
-            <p>Compared unmodified models, always-on steering, and conditional steering across harmful, jailbreak, and benign prompts. The released results show higher jailbreak refusal with unchanged benign compliance under conditional steering.</p>
+            <p>Compared unmodified models, always-on steering, and conditional steering across harmful, jailbreak, and benign prompts. Always-on steering degraded performance, while conditional steering raised jailbreak refusal with unchanged benign compliance.</p>
             <p>The gate increases with estimated harmfulness and decreases when the model is already likely to refuse. A forward hook adds the scaled steering vector to the selected transformer layer; the same pipeline supports always-on and no-steering ablations.</p>
             <div class="table-wrap" role="region" aria-label="SafeSwitch reported results" tabindex="0">
               <table>
@@ -247,7 +283,7 @@
           <div class="entry-heading"><h3>Rezoom</h3><span class="year">2025</span></div>
           <p class="metadata">Full Stack Developer · March – June</p>
           <p class="resource-links"><a href="https://github.com/yerincho04/Rezoom">GitHub</a><a href="https://github.com/yerincho04/Rezoom/blob/main/rezoom/server.js">Application implementation</a></p>
-          <p>An AI-assisted résumé and application-writing service that uses a target company and role to generate structured feedback and actionable improvement tasks. My work included a Streamlit frontend prototype and the user flow for presenting feedback clearly.</p>
+          <p>An AI-assisted résumé and application-writing service that uses a target company and role to explain likely rejection reasons and generate structured feedback and actionable improvement tasks. My work included a Streamlit frontend prototype and the user flow for presenting feedback clearly.</p>
           <p class="tools">OpenAI API · Node.js · Express · EJS · SQLite · Streamlit prototype</p>
           <details>
             <summary>Feedback and review workflow</summary>
@@ -268,7 +304,8 @@
             <div class="entry-heading"><h3>Edge AI Lab, Yonsei University</h3><span class="date">Feb 2026 – Present</span></div>
             <p class="role">Undergraduate Research Intern</p>
             <p class="metadata">Advisor: Prof. Dong Jun Han</p>
-            <p>Research on uncertainty estimation, confidence calibration, and robust decision-making in VLA models. Current work focuses on world models and world action models for robot learning.</p>
+            <p>Studied LoRA-based fine-tuning and federated learning, then extended this work to continual learning and VLA models. Research on uncertainty estimation, confidence calibration, and robust decision-making under distribution shift. Current work focuses on world models and world action models for robot learning.</p>
+            <p>Participate in weekly research seminars reviewing recent work in machine learning.</p>
           </article>
         </div>
         <div class="dated-entry">
@@ -276,15 +313,16 @@
             <div class="entry-heading"><h3>University of California, Irvine</h3><span class="date">Jul – Sep 2026</span></div>
             <p class="role">Visiting Scholar</p>
             <p class="metadata">Advisor: Prof. Nikil Dutt</p>
-            <p>Designed AsyncMixVLA for efficient, robust VLA inference. Developed asynchronous policy switching and observation alignment, reducing policy-switch latency from approximately 271 ms to 2–26 ms in evaluated configurations while maintaining comparable task performance.</p>
+            <p>Diagnosed complementary failure modes in two robot policies under environmental changes on LIBERO, which informed the design of an adaptive handoff. Designed AsyncMixVLA to run a lightweight policy by default and switch to a stronger policy when a learned verifier predicts failure. Developed asynchronous policy switching and observation alignment, reducing policy-switch latency from approximately 271 ms to 2–26 ms in evaluated configurations while maintaining comparable task performance.</p>
+            <p>Authored a research paper explaining the architecture, benchmarking methodology, and latency–performance trade-offs.</p>
           </article>
         </div>
         <div class="dated-entry">
           <article>
             <div class="entry-heading"><h3>Naver Corp.</h3><span class="date">Jul – Aug 2025</span></div>
             <p class="role">Search Intelligence Core Ranking MLOps Intern</p>
-            <p>Built an LLM-based search quality evaluation agent using HyperCLOVA X and LangChain. Automated query generation, multi-engine result collection, evaluation, anomaly detection, and reporting with Prefect and MongoDB.</p>
-            <p>Validated LLM judgments against human evaluations to refine scoring rubrics and prompts and reduce manual quality analysis.</p>
+            <p>Built an LLM-based search quality evaluation agent using HyperCLOVA X and LangChain for Naver’s search-ranking team. It generated queries, scored Naver, Google, and Bing results against six criteria, and produced structured reports. Orchestrated data collection and scoring with Prefect and MongoDB, making multi-engine evaluations repeatable.</p>
+            <p>Investigated disagreements between LLM judgments and human assessments, using the findings to refine scoring criteria and prompts and reduce manual quality analysis. Flagged anomalies in reports so the ranking team could prioritise results for manual review.</p>
           </article>
         </div>
       </section>
@@ -293,7 +331,7 @@
         <h2 id="education-title">Education</h2>
         <div class="dated-entry">
           <div>
-            <div class="entry-heading"><h3>Yonsei University</h3><span class="date">Mar 2023 – Present</span></div><p class="role">B.S. in Computer Science</p><p class="metadata">Seoul, South Korea</p><p>Academic Excellence Award, Spring 2026.</p><details><summary>Relevant coursework</summary><p>Linear Algebra and Its Applications, Probability and Statistics, Discrete Structures, Data Structures, Databases, Computer Vision, Large Language Models, AI Systems, AI and Financial Engineering, Introduction to Data Visualization.</p></details></div>
+            <div class="entry-heading"><h3>Yonsei University</h3><span class="date">Mar 2023 – Feb 2027 (expected)</span></div><p class="role">B.S. in Computer Science</p><p class="metadata">Seoul, South Korea</p><p>Academic Excellence Award, Spring 2026.</p><details><summary>Relevant coursework</summary><p>Computer Networks, Operating Systems, Computer Architecture, Object-Oriented Programming, Linear Algebra and Its Applications, Probability and Statistics, Discrete Structures, Data Structures, Databases, Computer Vision, Large Language Models, AI Systems, AI and Financial Engineering, Introduction to Data Visualization.</p></details></div>
         </div>
       </section>
 
@@ -301,7 +339,7 @@
         <h2 id="activities-title">Activities</h2>
         <div class="dated-entry">
           <div>
-            <div class="entry-heading"><h3>GDGoC Yonsei</h3><span class="date">Sep 2025 – Aug 2026</span></div><p class="role">AI/ML Member &amp; Developer Relations</p><p>Ran weekly research sessions and shared findings through presentations and discussions. For Demo Day, built the AI service for a lecture-note sharing platform.</p>
+            <div class="entry-heading"><h3>GDGoC Yonsei</h3><span class="date">Sep 2025 – Aug 2026</span></div><p class="role">AI/ML Member &amp; Developer Relations</p><p>Served as event staff at GDG DevFest Cloud x Seoul 2025, an AI and cloud developer conference co-organised by GDG Cloud Korea, GDG Seoul, and university chapters including GDGoC Yonsei.</p><p>Led weekly AI/ML research sessions and delivered technical presentations to the developer community, explaining methods and discussing findings with participants. For Demo Day, built the AI service for a lecture-note sharing platform.</p>
             <p>The service extracts PDF text and performs Korean/English OCR on images, then generates summaries, key concepts, difficulty estimates, and study-time estimates. A separate fact-checking pipeline extracts verifiable claims, retrieves external evidence including Semantic Scholar results, and assesses claim accuracy.</p>
             <p class="tools">Node.js · OpenAI GPT-4o-mini · Tesseract OCR · PDF extraction · Semantic Scholar</p>
             <p class="resource-links"><a href="https://github.com/gdgoc-otp-team-3/gdgoc-otp-team-3-ai">GitHub · AI service</a><a href="https://github.com/gdgoc-otp-team-3/gdgoc-otp-team-3-ai/blob/main/src/services/factCheckService.js">Fact-checking pipeline</a></p></div>
@@ -311,10 +349,13 @@
       <section id="skills" class="section" aria-labelledby="skills-title">
         <h2 id="skills-title">Skills &amp; Languages</h2>
         <dl class="skills">
-          <div><dt>Machine learning</dt><dd>Robot learning (VLA), continual learning, uncertainty estimation, fine-tuning, model evaluation</dd></div>
+          <div><dt>Machine learning</dt><dd>Robot learning (VLA), continual learning, uncertainty estimation, fine-tuning, model evaluation, LLM evaluation</dd></div>
           <div><dt>LLM engineering</dt><dd>LangChain, LangGraph, prompt engineering, multi-agent orchestration, structured generation</dd></div>
-          <div><dt>Frameworks &amp; tools</dt><dd>PyTorch, TensorFlow, scikit-learn, Prefect, MongoDB, Streamlit, Git, Linux, REST APIs</dd></div>
+          <div><dt>Frameworks &amp; tools</dt><dd>PyTorch, TensorFlow, scikit-learn, Weights &amp; Biases, FastAPI, Streamlit, Git, Linux, REST APIs</dd></div>
+          <div><dt>Data &amp; orchestration</dt><dd>Prefect, MongoDB, Redis, Celery, Google Apps Script</dd></div>
+          <div><dt>Cloud &amp; deployment</dt><dd>AWS S3, Render, Netlify, Docker Compose, Apptainer, Slurm</dd></div>
           <div><dt>Programming</dt><dd>Python, Java, C++, JavaScript, HTML/CSS</dd></div>
+          <div><dt>Computer science</dt><dd>Data structures, algorithms, operating systems, computer architecture, databases</dd></div>
           <div><dt>Languages</dt><dd>English, Korean, Portuguese (native); Spanish (intermediate)</dd></div>
         </dl>
       </section>

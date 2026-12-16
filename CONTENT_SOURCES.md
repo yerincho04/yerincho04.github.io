@@ -28,7 +28,7 @@ The résumé supplies roles, dates, awards, personal contributions, and the orig
 
 Figures are copied unchanged from the public repositories below; they retain their original colours. Captions distinguish diagnostics from task-performance results. GitHub originals are linked alongside each visual.
 
-- `assets/work/world-knowledge-results.png`: https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/report/figures/behaviour_success.png
+- `assets/work/world-knowledge-results.png`: https://github.com/yerincho04/YeahPick/blob/Yerin/diagnostics/report/figures/behaviour_success.png (no longer shown on the homepage; superseded by the final report below)
 - `assets/work/asyncmixvla-results.png`: https://github.com/yerincho04/AsyncMixVLA/blob/main/figures/table2_panel_a_gains_losses.png
 - `assets/work/fm-policy-drift.png`: https://github.com/yerincho04/IngChicken-FM/blob/main/drift_cosine_long.png
 - `assets/work/safeswitch-results.png`: https://github.com/yerincho04/LLM_finalproject/blob/main/results/figures/fig1_main_results.png
@@ -47,3 +47,17 @@ Source: user-provided `잉치킨_최종보고서.pdf`, titled *On-Policy Distill
 - The main comparison table transcribes Table 6's ER and PT+ER rows with and without FM-SDFT. Its reported averages cover Spatial, Goal and Long, not Object.
 - Table 6 and the abstract report 82.3% success and 0.075 NBT for SDFT + PT + ER. Later prose reports 85.8% and different baseline averages; the website follows Table 6, whose selected-row averages agree with the suite values up to rounding. Other inconsistent averages in the SDFT PT-only row are not used in the summary table. Figure 5 reports suite-level comparisons rather than these averages.
 - Final experimental settings are taken from pages 9 and 12: CLIP version, 220 steps per epoch, distillation weight 0.1. Results were transcribed and checked against the report, not rerun.
+
+## Résumé-only additions (December 2026)
+
+Added from the December 2026 résumé, with no separate public evidence: Naver's six scoring criteria and Naver/Google/Bing comparison; UC Irvine failure-mode diagnosis and paper authorship; Edge AI Lab seminars and LoRA/federated-learning study; FM-SDFT Apptainer/CUDA setup and the 34 W&B configurations; the world-knowledge leakage audit and 10 question categories; 점주로 Render/Netlify deployment and health endpoint; GIFPT's OpenAI-only constraint and Redis queue; Rezoom's rejection-reason explanations; GDG DevFest Cloud x Seoul 2025 staffing; additional coursework, skills and expected graduation date.
+
+## Semantic2Action final report
+
+Source: user-provided `예픽_최종보고서.pdf`, *Semantic2Action: Tracing World Knowledge into Embodied Action in Vision-Language-Action Models*, team 예픽 (채재호, 주현종, 정혜린, 조예린). Advisor: 김선주; mentor: 박진형.
+
+- `assets/work/semantic-bridge-results.png`: original embedded image, Figure 6, p. 11.
+- `assets/work/semantic-bridge-architecture.png`: original embedded image, Figure 5, p. 9.
+- `assets/work/semantic-bridge-probing.png`: original embedded image, Figure 4, p. 8.
+- Overall and per-category figures come from Tables 3–4; diagnostic numbers from §5. The final experiment (200 episodes per model) differs in scale and question set from the diagnostics (1,000 episodes per model), so OpenVLA SFT success differs between them.
+- Yerin's listed role in §9 is experiment-result analysis and follow-up validation; "team lead" comes from the résumé. The full report is not published with the site.
