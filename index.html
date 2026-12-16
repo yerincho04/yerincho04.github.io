@@ -207,8 +207,10 @@
           <div class="entry-heading"><h3>GIFPT</h3><span class="year">2025</span></div>
           <p class="metadata">Gold Award · SW-Centered University GenAI Contest</p>
           <p class="resource-links"><a href="https://github.com/yerincho04/GIFPT">GitHub</a><a href="https://github.com/yerincho04/GIFPT/tree/dev/GIFPT_AI/studio/ai">Generation pipeline</a></p>
-          <p>A learning platform that converts uploaded PDFs into explanations and Manim animations. My work focused on a staged generation pipeline: page-level vision analysis, structured JSON, pseudocode, animation instructions, and executable scene code.</p>
-          <p class="tools">OpenAI API · Manim · PyMuPDF · Django · Celery · Redis · Spring Boot · Docker Compose · S3</p>
+          <p>A learning platform that converts uploaded PDFs into explanations and Manim animations. Rendering runs entirely in the background: uploads become queued jobs, workers generate and render each video, and the API is notified when the result is ready, so long renders never block a request.</p>
+          <p><strong>My role:</strong> I built the AI generation pipeline, prototyped within the contest’s OpenAI-only constraint. It breaks the task into stages: page-level vision analysis, structured JSON, pseudocode, animation instructions, and executable scene code. I also worked on the Django/Celery rendering task.</p>
+          <p><strong>Cloud workflow:</strong> in the team’s Docker Compose stack, the Spring Boot API hands jobs to Django, which queues them for Celery workers through Redis. Workers render the videos, store the finished files in AWS S3, and notify the Spring Boot API on completion.</p>
+          <p class="tools">OpenAI API · Manim · PyMuPDF · Django · Celery · Redis · Spring Boot · Docker Compose · AWS S3</p>
           <figure class="project-figure">
             <video controls playsinline preload="none" poster="assets/work/gifpt-poster.png" aria-label="GIFPT convolution animation demo">
               <source src="assets/work/gifpt-convolution.mp4" type="video/mp4">
@@ -217,13 +219,11 @@
             <figcaption><strong>From generated code to a rendered lesson.</strong> A convolution animation committed to the GIFPT repository, showing the kind of visual output the rendering pipeline produces. <a href="https://github.com/yerincho04/GIFPT/blob/dev/shared/results/videos/CNNScene/cnn_param_demo.mp4">Original demo on GitHub</a></figcaption>
           </figure>
           <details>
-            <summary>Generation workflow and reliability</summary>
-            <p>The pipeline was prototyped within the contest’s OpenAI-only constraint. The application processes rendering jobs asynchronously in the team’s Docker Compose stack: a Spring Boot API manages uploads and analysis jobs, Django dispatches AI tasks to Celery workers through a Redis-backed queue, and completed videos are stored in S3 and returned through job callbacks.</p>
+            <summary>Generation stages and reliability</summary>
             <ul>
               <li>Render PDF pages to images with PyMuPDF, then use vision-based analysis to extract a summary and concrete video instructions.</li>
               <li>Separate domain selection, pseudocode, animation representation, and code generation into distinct stages rather than requesting an entire animation in one step.</li>
               <li>Use domain templates and reference implementations for concepts such as convolution, attention, and sorting. Add rule-based checks, automatic retries, and template fallbacks to improve rendering reliability.</li>
-              <li>Keep analysis and rendering off the request path with background workers, shared file storage, and success/failure callbacks to the API server.</li>
             </ul>
           </details>
         </article>
@@ -231,7 +231,9 @@
           <div class="entry-heading"><h3>점주로</h3><span class="year">2026</span></div>
           <p class="metadata">AI Developer · February – June</p>
           <p class="resource-links"><a href="https://github.com/yerincho04/DB_Chatbot">GitHub · AI agent</a><a href="https://github.com/yerincho04/SWAI">GitHub · Web app</a><a href="https://github.com/yerincho04/DB_Chatbot/blob/main/testing/README.md">Evaluation setup</a></p>
-          <p>A franchise exploration service grounded in Korea Fair Trade Commission disclosure data. Built collection and normalization pipelines across five data tables covering 2021–2024, then connected the resulting records to LLM tools for brand overviews, comparisons, filtered searches, and year-by-year trends.</p>
+          <p>A franchise exploration service grounded in Korea Fair Trade Commission disclosure data.</p>
+          <p><strong>Deployment:</strong> I migrated the chatbot API to FastAPI and deployed it on Render, separately from the Netlify-hosted frontend. To make the Render service easier to troubleshoot, I added a health endpoint and streamlined API start-up.</p>
+          <p><strong>Data and agents:</strong> I built collection and normalization pipelines across five data tables covering 2021–2024, then connected the records to database-grounded LangChain agents for brand overviews, comparisons, filtered searches, and year-by-year trends.</p>
           <p class="tools">Python · FastAPI · LangChain · OpenAI API · JSON data pipelines · JavaScript · Render · Netlify</p>
           <details>
             <summary>Data grounding and agent evaluation</summary>
@@ -242,7 +244,6 @@
               <li><strong>Agent modes:</strong> compare a model-only baseline, one-shot tool use, and an iterative tool-calling loop with a configurable round limit, balancing response accuracy against latency.</li>
               <li><strong>Evaluation:</strong> use deterministic tests for data access and name resolution, shared prompt sets for mode comparisons, and expected-answer evaluations that record missing points and unsupported claims.</li>
               <li><strong>Product integration:</strong> the FastAPI chat endpoint connects the data-grounded agent to a browser interface for brand exploration and comparison.</li>
-              <li><strong>Deployment:</strong> migrated the chatbot API to FastAPI and deployed it on Render alongside a separately hosted Netlify frontend. Added a health endpoint and streamlined API start-up to support troubleshooting.</li>
             </ul>
           </details>
         </article>
